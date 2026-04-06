@@ -1,0 +1,41 @@
+Step 1: Load data
+  Loaded dataset with 284807 rows and 31 columns
+Step 2: Explore data
+  Class balance:
+       proportion
+Class            
+0        0.998273
+1        0.001727
+  Missing values:
+      missing_count  missing_ratio
+Time              0            0.0
+V1                0            0.0
+V2                0            0.0
+V3                0            0.0
+V4                0            0.0
+  Visualization images saved to C:\Users\Atharva Dhorje\Desktop\fintech project\image_output_results
+Step 3: Generate new fraud features
+  Engineered 3 new features
+Step 4: Preprocess and split
+  Split into 227845 train rows and 56962 test rows
+Step 5: Balance classes
+  Balanced training set size: 454902
+Step 6: Train the ensemble
+  Ensemble model training completed
+Step 7: Evaluate performance
+  ROC AUC: 0.984729408082873
+  PR AUC: 0.877576862881659
+  F1 score: 0.8390243902439024
+  Evaluation plots saved
+Step 8: Explain model decisions with SHAP
+  Sampling training data for SHAP summary plot to keep execution responsive...
+  SHAP summary saved to C:\Users\Atharva Dhorje\Desktop\fintech project\image_output_results\shap_summary.png
+Step 9: Optimize business threshold
+  Best threshold: 0.470
+  Minimum business cost: 133.000
+Step 10: Detect data drift
+  Drift detected for features: ['V12', 'V16']
+Step 11: Save pipeline artifacts
+  Model saved to C:\Users\Atharva Dhorje\Desktop\fintech project\model_registry\fraud_ensemble_20260405_203158.joblib
+  Scaler saved to C:\Users\Atharva Dhorje\Desktop\fintech project\model_registry\fraud_scaler_20260405_203158.joblib
+Pipeline execution completed successfully.

@@ -1,0 +1,33 @@
+[project]
+name = "fraud_detection"
+version = "0.1.0"
+description = "Modular OOP fraud detection package for credit card fraud data."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+  { name = "FinTech Team", email = "contact@example.com" },
+]
+dependencies = [
+  "numpy",
+  "pandas",
+  "scikit-learn",
+  "imbalanced-learn",
+  "xgboost",
+  "shap",
+  "matplotlib",
+  "fastapi",
+  "uvicorn",
+  "scipy",
+  "pyyaml",
+  "joblib",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
