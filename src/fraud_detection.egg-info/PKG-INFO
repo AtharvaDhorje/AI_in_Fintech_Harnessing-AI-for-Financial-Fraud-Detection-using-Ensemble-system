@@ -1,0 +1,64 @@
+Metadata-Version: 2.4
+Name: fraud_detection
+Version: 0.1.0
+Summary: Modular OOP fraud detection package for credit card fraud data.
+Author-email: FinTech Team <contact@example.com>
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: numpy
+Requires-Dist: pandas
+Requires-Dist: scikit-learn
+Requires-Dist: imbalanced-learn
+Requires-Dist: xgboost
+Requires-Dist: shap
+Requires-Dist: matplotlib
+Requires-Dist: fastapi
+Requires-Dist: uvicorn
+Requires-Dist: scipy
+Requires-Dist: pyyaml
+Requires-Dist: joblib
+
+# Harnessing AI for Fraud Detection using Ensemble Models
+
+This repository is organized to keep source code, documentation, generated artifacts, and configuration clearly separated.
+
+## Project layout
+
+```text
+fintech project/
+|-- src/                      # Application entrypoints and fraud_detection package
+|-- data/                     # Raw input datasets
+|-- config/                   # YAML configuration files
+|-- docs/                     # Documentation, report, and license files
+|-- models/                   # Trained model/scaler artifacts (.joblib)
+|-- outputs/                  # Generated plots and text outputs
+|   |-- demo_output/
+|   |-- image_output_results/
+|   `-- text_reports/
+|-- errors/                   # Captured stderr logs
+|-- logs/                     # Runtime application logs
+|-- tests/                    # Test and validation scripts
+|-- pyproject.toml            # Python project metadata
+`-- requirements.txt          # Dependency list
+```
+
+## Quick start
+
+```bash
+python -m venv .venv
+.\.venv\Scripts\activate
+pip install -r requirements.txt
+pip install -e .
+```
+
+## Run
+
+```bash
+python src/run_pipeline.py
+```
+
+Alternative demo:
+
+```bash
+python src/demo.py
+```
