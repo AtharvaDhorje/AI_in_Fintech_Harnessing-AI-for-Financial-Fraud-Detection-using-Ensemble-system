@@ -57,18 +57,21 @@ class FraudDetectionAPI:
     def predict(self, transaction: dict[str, float]) -> dict[str, Any]:
         """Predict fraud probability for a single transaction."""
         try:
-            # Convert to DataFrame
             df = pd.DataFrame([transaction])
-            # Apply feature engineering
             feature_engineer = FeatureEngineer(df)
             df = feature_engineer.bin_amount()
             df = feature_engineer.add_cyclic_time_features()
-            # Scale only Time and Amount
+
             scaled_features = df.copy()
-            scaled_features[['Time', 'Amount']] = self.scaler.transform(df[['Time', 'Amount']])
-            # Convert to array
-            final_features = scaled_features.values
-            # Get prediction
+            scaled_features[["Time", "Amount"]] = self.scaler.transform(df[["Time", "Amount"]])
+
+            # Keep feature names/order to avoid sklearn warnings and mismatch risks.
+            model_feature_names = getattr(self.model, "feature_names_in_", None)
+            if model_feature_names is not None:
+                final_features = scaled_features.reindex(columns=list(model_feature_names), fill_value=0.0)
+            else:
+                final_features = scaled_features
+
             probabilities = self.model.predict_proba(final_features)[0]
             prediction = int(probabilities[1] >= self.threshold)
 

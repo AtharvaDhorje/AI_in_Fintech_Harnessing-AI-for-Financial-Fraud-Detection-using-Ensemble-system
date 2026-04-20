@@ -9,7 +9,7 @@ from typing import Any
 class ModelRegistry:
     """Serialize and version models, scalers, and explainers."""
 
-    def __init__(self, registry_dir: str = "model_registry") -> None:
+    def __init__(self, registry_dir: str = "models") -> None:
         self.registry_dir = Path(registry_dir)
         self.registry_dir.mkdir(parents=True, exist_ok=True)
 
