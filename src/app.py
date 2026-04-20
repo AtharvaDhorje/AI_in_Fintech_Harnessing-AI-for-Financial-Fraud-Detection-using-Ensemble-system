@@ -1,47 +1,69 @@
-import streamlit as st
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
 import pandas as pd
-import joblib
-import os
 
-st.title("Credit Card Fraud Detection Demo")
+from fraud_detection.deployment.api import FraudDetectionAPI, TransactionPayload
 
-st.write("Upload a CSV file with transaction data to get fraud predictions.")
 
-uploaded_file = st.file_uploader("Choose a CSV file", type=["csv"])
+def _latest_artifact(models_dir: Path, keyword: str) -> Path:
+    matches = sorted(path for path in models_dir.glob("*.joblib") if keyword in path.name)
+    if not matches:
+        raise FileNotFoundError(f"No '{keyword}' artifact found in {models_dir}")
+    return matches[-1]
 
-if uploaded_file is not None:
-    df = pd.read_csv(uploaded_file)
-    st.write("Sample of uploaded data:")
-    st.dataframe(df.head())
 
-    # Discover latest exported model artifacts in models directory
-    model_dir = "models"
-    try:
-        all_files = os.listdir(model_dir)
-        st.write(f"Files in models directory: {all_files}")
-        model_files = [f for f in all_files if f.endswith(".joblib") and "ensemble" in f]
-        scaler_files = [f for f in all_files if f.endswith(".joblib") and "scaler" in f]
-        st.write(f"Model files found: {model_files}")
-        st.write(f"Scaler files found: {scaler_files}")
-        if not model_files or not scaler_files:
-            st.error("No model or scaler found in models. Run the pipeline first to export artifacts.")
-        else:
-            latest_model = sorted(model_files)[-1]
-            latest_scaler = sorted(scaler_files)[-1]
-            st.success(f"Using model: {latest_model}, scaler: {latest_scaler}")
-            model = joblib.load(os.path.join(model_dir, latest_model))
-            scaler = joblib.load(os.path.join(model_dir, latest_scaler))
-            X = df.drop(columns=[col for col in ["Class", "label", "target"] if col in df.columns], errors="ignore")
-            try:
-                X_scaled = scaler.transform(X)
-                preds = model.predict(X_scaled)
-                df["Prediction"] = preds
-                st.write("Prediction Results:")
-                st.dataframe(df)
-                st.download_button("Download Results as CSV", df.to_csv(index=False), "predictions.csv")
-            except Exception as e:
-                st.error(f"Error during prediction: {e}")
-    except Exception as e:
-        st.error(f"Error accessing models directory: {e}")
-else:
-    st.info("Awaiting CSV file upload.")
+def run_cli(input_csv: Path, output_csv: Path) -> None:
+    if not input_csv.exists():
+        raise FileNotFoundError(f"Input CSV not found: {input_csv}")
+
+    models_dir = Path("models")
+    latest_model = _latest_artifact(models_dir, "ensemble")
+    latest_scaler = _latest_artifact(models_dir, "scaler")
+
+    api = FraudDetectionAPI(str(latest_model), str(latest_scaler))
+    source_df = pd.read_csv(input_csv)
+
+    field_map = getattr(TransactionPayload, "model_fields", None)
+    if field_map is None:
+        field_map = getattr(TransactionPayload, "__fields__", {})
+    required_columns = list(field_map.keys())
+    missing_columns = [column for column in required_columns if column not in source_df.columns]
+    if missing_columns:
+        raise ValueError(f"Input CSV is missing required columns: {missing_columns}")
+
+    prediction_rows: list[dict[str, object]] = []
+    for _, row in source_df.iterrows():
+        payload = {column: float(row[column]) for column in required_columns}
+        prediction_rows.append(api.predict(payload))
+
+    result_df = source_df.copy()
+    result_df["Prediction"] = [item["prediction"] for item in prediction_rows]
+    result_df["FraudProbability"] = [item["fraud_probability"] for item in prediction_rows]
+
+    output_csv.parent.mkdir(parents=True, exist_ok=True)
+    result_df.to_csv(output_csv, index=False)
+
+    print(f"Model: {latest_model.name}")
+    print(f"Scaler: {latest_scaler.name}")
+    print(f"Rows scored: {len(result_df)}")
+    print(f"Saved predictions to: {output_csv}")
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Run fraud predictions from CSV using latest saved model artifacts.")
+    parser.add_argument("--input", required=True, type=Path, help="Path to input CSV file")
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=Path("outputs/predictions/predictions.csv"),
+        help="Path to output predictions CSV",
+    )
+    return parser.parse_args()
+
+
+if __name__ == "__main__":
+    args = parse_args()
+    run_cli(args.input, args.output)

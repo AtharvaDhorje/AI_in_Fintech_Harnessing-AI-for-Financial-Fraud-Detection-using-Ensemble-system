@@ -51,4 +51,4 @@ When successful, the script writes:
 
 - `src/run_pipeline.py`: production-style single-pipeline execution.
 - `src/demo.py`: thin wrapper that calls `run_pipeline()`.
-- `src/app.py`: Streamlit demo app that loads latest model/scaler in `models/`.
+- `src/app.py`: CLI scoring tool that loads latest model/scaler in `models/`.

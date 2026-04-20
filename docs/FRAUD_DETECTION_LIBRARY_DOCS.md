@@ -53,7 +53,7 @@ python src/run_pipeline.py
   Comprehensive demonstration script that exercises nearly every module and verifies end-to-end behavior.
 
 - `src/app.py`  
-  Streamlit application for loading CSV transactions and producing fraud predictions using latest artifacts in `models/`.
+  CLI scoring utility for loading transaction CSV files and producing fraud predictions using latest artifacts in `models/`.
 
 ### Core (`src/fraud_detection/core`)
 
@@ -162,7 +162,7 @@ python src/run_pipeline.py
 
 1. `python src/run_pipeline.py`
 2. `python src/library_demonstration.py`
-3. `streamlit run src/app.py` (optional UI layer)
+3. `python src/app.py --input data/creditcard.csv --output outputs/predictions/predictions.csv` (optional batch scoring)
 
 ## Notes on warnings
 
