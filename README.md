@@ -1,8 +1,9 @@
 # Harnessing AI for Fraud Detection using Ensemble Models
 
 This repository is organized to keep source code, documentation, generated artifacts, and configuration clearly separated.
-
+###This modular ensemble ML framework for financial fraud detection integrates preprocessing, imbalance handling, and multiple classifiers. It delivers improved performance, reproducible experimentation, and model explainability through a structured pipeline that executes directly on local systems.
 ## Project layout
+
 
 ```text
 fintech project/
